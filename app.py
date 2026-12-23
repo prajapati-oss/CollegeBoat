@@ -3338,7 +3338,7 @@ from langchain_community.document_loaders import TextLoader,CSVLoader
 
 try:
     from langchain_groq import ChatGroq
-    from groq import Groq
+  
 except Exception:
     ChatGroq = None
 
@@ -3825,23 +3825,55 @@ def build_rag_chain(llm):
     return rag_chain
 
 @st.cache_resource(ttl=3600)
+# def get_llm():
+#     """
+#     Return a configured LLM instance or None.
+#     Reads GROQ_API_KEY from environment (.env recommended).
+#     """
+
+#     api_key = st.secrets.get("GROQ_API_KEY")
+
+
+#     model_name = st.secrets.get("GROQ_MODEL_NAME", "llama-3.1-8b-instant")
+#     if not api_key or ChatGroq is None:
+#         return None
+#     try:
+#         llm = Groq(model=model_name, temperature=0.5, api_key=api_key, max_tokens=800)
+#         return llm
+#     except Exception as e:
+#         st.warning(f"Could not initialize LLM: {e}")
+
+@st.cache_resource(ttl=3600)
 def get_llm():
     """
-    Return a configured LLM instance or None.
-    Reads GROQ_API_KEY from environment (.env recommended).
+    Initialize and cache the LangChain Groq LLM.
     """
 
-    api_key = st.secrets.get("GROQ_API_KEY")
-
-
-    model_name = st.secrets.get("GROQ_MODEL_NAME", "llama-3.1-8b-instant")
-    if not api_key or ChatGroq is None:
-        return None
     try:
-        llm = Groq(model=model_name, temperature=0.5, api_key=api_key, max_tokens=800)
+        api_key = st.secrets.get("GROQ_API_KEY")
+
+        if not api_key:
+            st.warning("GROQ_API_KEY is missing in Streamlit Secrets.")
+            return None
+
+        model_name = st.secrets.get(
+            "GROQ_MODEL_NAME",
+            "llama-3.3-70b-versatile"
+        )
+
+        llm = ChatGroq(
+            model=model_name,
+            api_key=api_key,
+            temperature=0.5,
+            max_tokens=800
+        )
+
         return llm
+
     except Exception as e:
-        st.warning(f"Could not initialize LLM: {e}")
+        st.error(f"Could not initialize ChatGroq: {e}")
+        return None
+
 
 
 
