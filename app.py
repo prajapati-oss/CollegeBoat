@@ -439,7 +439,7 @@ def creat_chunks(extract_chunks):
 
 
 embedding_model = HuggingFaceEmbeddings(
-    model_name="llama-3.3-70b-versatile",model_kwargs={"device": "cpu"}, encode_kwargs={"normalize_embeddings": True})
+    model_name="openai/gpt-oss-120b",model_kwargs={"device": "cpu"}, encode_kwargs={"normalize_embeddings": True})
 
 #@timed_cache(ttl_seconds=600)
 if "vectors" not in st.session_state:
@@ -547,7 +547,7 @@ def get_llm():
 
         model_name = st.secrets.get(
             "GROQ_MODEL_NAME",
-            "llama-3.3-70b-versatile"
+            "openai/gpt-oss-120b"
         )
 
         llm = ChatGroq(
